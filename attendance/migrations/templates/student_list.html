@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student List</title>
+</head>
+<body>
+
+<h1>Student List</h1>
+
+<table border="1">
+    <tr>
+        <th>Name</th>
+        <th>USN</th>
+        <th>Actions</th>
+    </tr>
+
+    {% for student in students %}
+    <tr>
+        <td>{{ student.name }}</td>
+        <td>{{ student.usn }}</td>
+        <td>
+            <a href="/edit-student/{{ student.id }}/">Edit</a> |
+            <a href="/delete-student/{{ student.id }}/">Delete</a>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+<br>
+
+<a href="/add-student/">Add Student</a>
+
+</body>
+</html>

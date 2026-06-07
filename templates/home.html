@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Attendance Management System</title>
+</head>
+<body>
+
+    <h1>🎓 Attendance Management System</h1>
+
+    <p>Welcome to the Attendance Project Dashboard</p>
+
+    <hr>
+
+    <h3>Student Management</h3>
+
+    <ul>
+        <li><a href="/add-student/">➕ Add Student</a></li>
+        <li><a href="/students/">📋 Student List</a></li>
+    </ul>
+
+    <hr>
+
+    <h3>Subject Management</h3>
+
+    <ul>
+        <li><a href="/add-subject/">📚 Add Subject</a></li>
+        <li><a href="/subjects/">📖 Subject List</a></li>
+    </ul>
+
+    <hr>
+
+    <h3>Attendance Management</h3>
+
+    <ul>
+        <li><a href="/attendance-report/">📊 Attendance Report</a></li>
+        <li><a href="/student-login/">🎓 Student Login</a></li>
+    </ul>
+
+    <hr>
+
+    <h3>Mark Attendance</h3>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <label>Student:</label>
+        <select name="student">
+            {% for student in students %}
+                <option value="{{ student.id }}">
+                    {{ student.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <br><br>
+
+        <label>Subject:</label>
+        <select name="subject">
+            {% for subject in subjects %}
+                <option value="{{ subject.id }}">
+                    {{ subject.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <br><br>
+
+        <label>Date:</label>
+        <input type="date" name="date">
+
+        <br><br>
+
+        <label>Status:</label>
+        <select name="status">
+            <option value="Present">Present</option>
+            <option value="Absent">Absent</option>
+        </select>
+
+        <br><br>
+
+        <button type="submit">
+            Save Attendance
+        </button>
+
+    </form>
+
+    <hr>
+
+    <h3>Recent Attendance Records</h3>
+
+    <table border="1" cellpadding="10">
+
+        <tr>
+            <th>Student</th>
+            <th>Subject</th>
+            <th>Date</th>
+            <th>Status</th>
+        </tr>
+
+        {% for item in attendance %}
+
+        <tr>
+            <td>{{ item.student }}</td>
+            <td>{{ item.subject }}</td>
+            <td>{{ item.date }}</td>
+            <td>{{ item.status }}</td>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+</body>
+</html>

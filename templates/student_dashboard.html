@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Dashboard</title>
+</head>
+<body>
+
+    <h1>Welcome {{ student.name }}</h1>
+
+    <h3>USN: {{ student.usn }}</h3>
+
+    <h2>Attendance Percentage: {{ percentage }}%</h2>
+
+    <hr>
+
+    <h3>Attendance Records</h3>
+
+    <table border="1" cellpadding="10">
+
+        <tr>
+            <th>Subject</th>
+            <th>Date</th>
+            <th>Status</th>
+        </tr>
+
+        {% for item in attendance %}
+
+        <tr>
+            <td>{{ item.subject }}</td>
+            <td>{{ item.date }}</td>
+            <td>{{ item.status }}</td>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+    <br>
+
+    <a href="/student-logout/">Logout</a>
+
+</body>
+</html>

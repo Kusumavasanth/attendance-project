@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Attendance Home</title>
+</head>
+<body>
+
+<h1>Attendance System</h1>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <label>Student:</label>
+    <select name="student">
+        {% for s in students %}
+        <option value="{{ s.id }}">{{ s.name }}</option>
+        {% endfor %}
+    </select>
+
+    <br><br>
+
+    <label>Subject:</label>
+    <select name="subject">
+        {% for sub in subjects %}
+        <option value="{{ sub.id }}">{{ sub.name }}</option>
+        {% endfor %}
+    </select>
+
+    <br><br>
+
+    <label>Date:</label>
+    <input type="date" name="date">
+
+    <br><br>
+
+    <label>Status:</label>
+    <select name="status">
+        <option value="Present">Present</option>
+        <option value="Absent">Absent</option>
+    </select>
+
+    <br><br>
+
+    <button type="submit">Save Attendance</button>
+</form>
+
+<hr>
+
+<h2>Attendance Records</h2>
+
+<table border="1">
+    <tr>
+        <th>Student</th>
+        <th>Subject</th>
+        <th>Date</th>
+        <th>Status</th>
+    </tr>
+
+    {% for a in attendance %}
+    <tr>
+        <td>{{ a.student.name }}</td>
+        <td>{{ a.subject.name }}</td>
+        <td>{{ a.date }}</td>
+        <td>{{ a.status }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<br>
+
+<a href="/add-student/">Add Student</a> |
+<a href="/students/">Student List</a>
+
+</body>
+</html>

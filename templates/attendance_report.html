@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Attendance Report</title>
+</head>
+<body>
+
+    <h1>Attendance Report</h1>
+
+    <table border="1" cellpadding="10">
+
+        <tr>
+            <th>Name</th>
+            <th>USN</th>
+            <th>Total Classes</th>
+            <th>Present</th>
+            <th>Percentage</th>
+        </tr>
+
+        {% for row in report %}
+
+        <tr>
+            <td>{{ row.name }}</td>
+            <td>{{ row.usn }}</td>
+            <td>{{ row.total }}</td>
+            <td>{{ row.present }}</td>
+            <td>{{ row.percentage }}%</td>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+    <br>
+
+    <a href="/">🏠 Back to Home</a>
+
+</body>
+</html>
