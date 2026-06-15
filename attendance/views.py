@@ -1,10 +1,46 @@
+import pandas as pd
+from django.shortcuts import render, redirect
+
+def index(request):
+    return render(request, 'index.html')
+
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from .models import Student, Subject, Attendance
 
 
+# ---------------- TEACHER LOGIN
+def teacher_login(request):
+
+    if request.method == "POST":
+
+        username = request.POST.get("username")
+        password = request.POST.get("password")
+
+        if username == "admin" and password == "admin123":
+
+            request.session['user_role'] = 'teacher'
+            request.session['user_id'] = None
+
+            return redirect('/dashboard/')
+
+        messages.error(request, "Invalid Username or Password")
+
+    return render(request, 'teacher_login.html')
+
+# ---------------- TEACHER LOGOUT
+def teacher_logout(request):
+
+    request.session.flush()
+    return redirect('/teacher-login/')
+
+
 # ---------------- HOME
 def home(request):
+
+    # ✅ Teacher only access
+    if request.session.get('user_role') != 'teacher':
+        return redirect('/teacher-login/')
 
     if request.method == "POST":
 
@@ -13,12 +49,24 @@ def home(request):
         attendance_date = request.POST.get("date")
         status = request.POST.get("status")
 
-        Attendance.objects.create(
+        already_exists = Attendance.objects.filter(
             student_id=student_id,
             subject_id=subject_id,
-            date=attendance_date,
-            status=status
-        )
+            date=attendance_date
+        ).exists()
+
+        if already_exists:
+            messages.error(request, "Attendance already submitted for this date.")
+
+        else:
+            Attendance.objects.create(
+                student_id=student_id,
+                subject_id=subject_id,
+                date=attendance_date,
+                status=status
+            )
+
+            messages.success(request, "Attendance saved successfully.")
 
         return redirect('/')
 
@@ -32,9 +80,11 @@ def home(request):
         'attendance': attendance
     })
 
-
 # ---------------- ADD STUDENT
 def add_student(request):
+
+    if request.session.get('user_role') != 'teacher':
+        return redirect('/teacher-login/')
 
     if request.method == "POST":
 
@@ -54,18 +104,58 @@ def add_student(request):
 
 
 # ---------------- STUDENT LIST
+def import_students(request):
+
+    if request.session.get('user_role') != 'teacher':
+        return redirect('/teacher-login/')
+
+    if request.method == 'POST':
+
+        excel_file = request.FILES['file']
+
+        df = pd.read_excel(excel_file)
+
+        for index, row in df.iterrows():
+
+            Student.objects.get_or_create(
+                usn=row['USN'],
+                defaults={
+                    'name': row['Name'],
+                    'password': row['Password']
+                }
+            )
+
+        messages.success(
+            request,
+            "Students imported successfully"
+        )
+
+        return redirect('/students/')
+
+    return render(request, 'import_students.html')
+
+
+# ---------------- STUDENT LIST
 def student_list(request):
+
+    if request.session.get('user_role') != 'teacher':
+        return redirect('/teacher-login/')
 
     students = Student.objects.all()
 
-    return render(request, 'student_list.html', {
-        'students': students
-    })
+    return render(
+        request,
+        'student_list.html',
+        {'students': students}
+    )
+
 
 
 # ---------------- EDIT STUDENT
 def edit_student(request, id):
 
+    if request.session.get('user_role') != 'teacher':
+        return redirect('/teacher-login/')
     student = Student.objects.get(id=id)
 
     if request.method == "POST":
@@ -86,6 +176,8 @@ def edit_student(request, id):
 # ---------------- DELETE STUDENT
 def delete_student(request, id):
 
+    if request.session.get('user_role') != 'teacher':
+        return redirect('/teacher-login/')
     student = Student.objects.get(id=id)
     student.delete()
 
@@ -95,13 +187,13 @@ def delete_student(request, id):
 # ---------------- ADD SUBJECT
 def add_subject(request):
 
+    if request.session.get('user_role') != 'teacher':
+        return redirect('/teacher-login/')
     if request.method == "POST":
 
         name = request.POST.get("name")
 
-        Subject.objects.create(
-            name=name
-        )
+        Subject.objects.create(name=name)
 
         return redirect('/subjects/')
 
@@ -111,6 +203,9 @@ def add_subject(request):
 # ---------------- SUBJECT LIST
 def subject_list(request):
 
+    if request.session.get('user_role') != 'teacher':
+        return redirect('/teacher-login/')
+
     subjects = Subject.objects.all()
 
     return render(request, 'subject_list.html', {
@@ -118,8 +213,41 @@ def subject_list(request):
     })
 
 
+# ---------------- EDIT SUBJECT
+def edit_subject(request, id):
+
+    if request.session.get('user_role') != 'teacher':
+        return redirect('/teacher-login/')
+    subject = Subject.objects.get(id=id)
+
+    if request.method == "POST":
+
+        subject.name = request.POST.get("name")
+        subject.save()
+
+        return redirect('subject_list')
+
+    return render(request, 'edit_subject.html', {
+        'subject': subject
+    })
+
+
+# ---------------- DELETE SUBJECT
+def delete_subject(request, id):
+
+    if request.session.get('user_role') != 'teacher':
+        return redirect('/teacher-login/')
+    subject = Subject.objects.get(id=id)
+    subject.delete()
+
+    return redirect('subject_list')
+
+
 # ---------------- ATTENDANCE REPORT
 def attendance_report(request):
+
+    if request.session.get('user_role') != 'teacher':
+        return redirect('/teacher-login/')
 
     students = Student.objects.all()
 
@@ -127,9 +255,7 @@ def attendance_report(request):
 
     for student in students:
 
-        total = Attendance.objects.filter(
-            student=student
-        ).count()
+        total = Attendance.objects.filter(student=student).count()
 
         present = Attendance.objects.filter(
             student=student,
@@ -139,10 +265,7 @@ def attendance_report(request):
         percentage = 0
 
         if total > 0:
-            percentage = round(
-                (present / total) * 100,
-                2
-            )
+            percentage = round((present / total) * 100, 2)
 
         report.append({
             'name': student.name,
@@ -174,7 +297,9 @@ def student_login(request):
                 password=password
             )
 
-            request.session['student_id'] = student.id
+            request.session['user_role'] = 'student'
+            request.session['user_role'] = 'student'
+            request.session['user_id'] = student.id
 
             return redirect('/student-dashboard/')
 
@@ -185,50 +310,30 @@ def student_login(request):
                 "Invalid USN or Password"
             )
 
-    return render(
-        request,
-        'student_login.html'
-    )
+    return render(request, 'student_login.html')
 
 
 # ---------------- STUDENT DASHBOARD
 def student_dashboard(request):
 
-    student_id = request.session.get('student_id')
-
-    if not student_id:
+    if request.session.get('user_role') != 'student':
         return redirect('/student-login/')
 
+    student_id = request.session.get('user_id')
     student = Student.objects.get(id=student_id)
 
-    attendance = Attendance.objects.filter(
-        student=student
-    )
+    attendance = Attendance.objects.filter(student=student)
 
     total = attendance.count()
+    present = attendance.filter(status='Present').count()
 
-    present = attendance.filter(
-        status='Present'
-    ).count()
+    percentage = round((present / total) * 100, 2) if total > 0 else 0
 
-    percentage = 0
-
-    if total > 0:
-        percentage = round(
-            (present / total) * 100,
-            2
-        )
-
-    return render(
-        request,
-        'student_dashboard.html',
-        {
-            'student': student,
-            'attendance': attendance,
-            'percentage': percentage
-        }
-    )
-
+    return render(request, 'student_dashboard.html', {
+        'student': student,
+        'attendance': attendance,
+        'percentage': percentage
+    })
 
 # ---------------- STUDENT LOGOUT
 def student_logout(request):
@@ -236,29 +341,3 @@ def student_logout(request):
     request.session.flush()
 
     return redirect('/student-login/')
-
-def edit_subject(request, id):
-
-    subject = Subject.objects.get(id=id)
-
-    if request.method == "POST":
-
-        subject.name = request.POST.get("name")
-
-        subject.save()
-
-        return redirect('subject_list')
-
-    return render(request, 'edit_subject.html', {
-        'subject': subject
-    })
-
-
-# ---------------- DELETE SUBJECT
-def delete_subject(request, id):
-
-    subject = Subject.objects.get(id=id)
-
-    subject.delete()
-
-    return redirect('subject_list')

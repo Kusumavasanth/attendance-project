@@ -3,10 +3,18 @@ from . import views
 
 urlpatterns = [
 
-    # Home
-    path('', views.home, name='home'),
+    # Root URL -> Student Login
+    path('', views.index, name='index'),
+
+    # Teacher Login
+    path('teacher-login/', views.teacher_login, name='teacher_login'),
+    path('teacher-logout/', views.teacher_logout, name='teacher_logout'),
+
+    # Teacher Dashboard
+    path('dashboard/', views.home, name='home'),
 
     # Student CRUD
+    path('import-students/', views.import_students, name='import_students'),
     path('add-student/', views.add_student, name='add_student'),
     path('students/', views.student_list, name='student_list'),
     path('edit-student/<int:id>/', views.edit_student, name='edit_student'),

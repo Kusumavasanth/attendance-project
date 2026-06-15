@@ -5,6 +5,13 @@ class Student(models.Model):
     usn = models.CharField(max_length=20, unique=True)
     password = models.CharField(max_length=100, default="123")
 
+    ROLE_CHOICES = (
+        ('teacher', 'Teacher'),
+        ('student', 'Student'),
+    )
+
+    role = models.CharField(max_length=10, choices=ROLE_CHOICES, default='student')
+
     def __str__(self):
         return self.name
 
@@ -28,6 +35,9 @@ class Attendance(models.Model):
             ('Absent', 'Absent')
         ]
     )
+
+    class Meta:
+        unique_together = ('student', 'subject', 'date')
 
     def __str__(self):
         return f"{self.student} - {self.subject}"
